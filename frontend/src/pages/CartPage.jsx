@@ -1,8 +1,42 @@
-import React from 'react';
+import React, { useState } from 'react';
+import axios from 'axios';
 import Cart from '../components/Cart';
 import './CartPage.css';
 
-const CartPage = ({ cart, onClearCart, totalPrice }) => {
+const CartPage = ({ cart, onClearCart, totalPrice, user }) => {
+  const [loading, setLoading] = useState(false);
+
+  const removeFromCart = async (productId) => {
+    if (!user) return;
+    
+    setLoading(true);
+    try {
+      await axios.delete(`http://localhost:5231/api/cart/${user.id}/${productId}`);
+      // Sepeti yeniden yükle
+      window.location.reload();
+    } catch (err) {
+      console.error('Ürün sepetten çıkarılırken hata:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateQuantity = async (productId, newQuantity) => {
+    if (!user) return;
+    
+    setLoading(true);
+    try {
+      await axios.put(`http://localhost:5231/api/cart/${user.id}/${productId}`, {
+        quantity: newQuantity
+      });
+      // Sepeti yeniden yükle
+      window.location.reload();
+    } catch (err) {
+      console.error('Miktar güncellenirken hata:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="cart-page">
       <div className="cart-page-container">
@@ -13,7 +47,14 @@ const CartPage = ({ cart, onClearCart, totalPrice }) => {
         
         <div className="cart-content">
           <div className="cart-main">
-            <Cart cart={cart} onClearCart={onClearCart} totalPrice={totalPrice} />
+            <Cart 
+              cart={cart} 
+              onClearCart={onClearCart} 
+              totalPrice={totalPrice}
+              onRemoveFromCart={removeFromCart}
+              onUpdateQuantity={updateQuantity}
+              loading={loading}
+            />
           </div>
           
           <div className="cart-sidebar">

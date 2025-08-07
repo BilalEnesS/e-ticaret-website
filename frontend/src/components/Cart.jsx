@@ -1,7 +1,7 @@
 import React from 'react';
 import './Cart.css';
 
-const Cart = ({ cart, onClearCart, totalPrice }) => {
+const Cart = ({ cart, onClearCart, totalPrice, onRemoveFromCart, onUpdateQuantity, loading }) => {
   return (
     <section className="cart-section">
       <div className="cart-container">
@@ -19,11 +19,34 @@ const Cart = ({ cart, onClearCart, totalPrice }) => {
               {cart.map((item, idx) => (
                 <div key={idx} className="cart-item">
                   <div className="cart-item-info">
-                    <h4 className="cart-item-name">{item.name}</h4>
-                    <p className="cart-item-price">{item.price} TL</p>
+                    <h4 className="cart-item-name">{item.product.name}</h4>
+                    <p className="cart-item-price">{item.product.price} TL</p>
                   </div>
                   <div className="cart-item-actions">
-                    <span className="item-quantity">1</span>
+                    <div className="quantity-controls">
+                      <button 
+                        onClick={() => onUpdateQuantity(item.productId, item.quantity - 1)}
+                        disabled={loading}
+                        className="quantity-btn"
+                      >
+                        -
+                      </button>
+                      <span className="item-quantity">{item.quantity}</span>
+                      <button 
+                        onClick={() => onUpdateQuantity(item.productId, item.quantity + 1)}
+                        disabled={loading}
+                        className="quantity-btn"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button 
+                      onClick={() => onRemoveFromCart(item.productId)}
+                      disabled={loading}
+                      className="remove-btn"
+                    >
+                      🗑️
+                    </button>
                   </div>
                 </div>
               ))}
